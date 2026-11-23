@@ -115,7 +115,7 @@ export function HomePage() {
         </section>
         <GoogleReviewsSection variant="split" />
       </section>
-      <SiteFooter showCookieSettings={false} />
+      <SiteFooter />
     </SiteShell>
   );
 }

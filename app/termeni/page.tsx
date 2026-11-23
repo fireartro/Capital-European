@@ -1,5 +1,6 @@
 import { LegalPage } from "@/components/legal-page";
 import { createPageMetadata } from "@/lib/metadata";
+import { consumerDisputeUrl, privacyNoticeUpdated } from "@/lib/privacy-config";
 import { siteConfig } from "@/lib/site-config";
 import { breadcrumbSchema, JsonLd } from "@/lib/structured-data";
 
@@ -22,8 +23,8 @@ export default function TermsPage() {
       <LegalPage
         eyebrow="Informații contractuale și reguli de utilizare"
         title="Termeni și condiții"
-        updated="2 octombrie 2026"
-        intro="Acești termeni reglementează utilizarea website-ului și transmiterea solicitărilor. Prestarea efectivă a serviciilor este guvernată de oferta și contractul încheiat separat, care prevalează în cazul oricărei neconcordanțe."
+        updated={privacyNoticeUpdated}
+        intro="Acești termeni descriu utilizarea site-ului și transmiterea solicitărilor. Oferta și contractul încheiat separat stabilesc serviciile convenite, cu respectarea drepturilor obligatorii prevăzute de lege."
         notice={!legal.isComplete ? (
           <>
             <strong>NECESITĂ CONFIRMARE din partea proprietarului</strong>
@@ -37,7 +38,7 @@ export default function TermsPage() {
               legal.isComplete
                 ? `Website-ul este operat de ${legal.entityName}, nr. de înregistrare ${legal.registrationNumber}, CUI ${legal.taxId}, sediul ${legal.registeredOffice}.`
                 : `Website-ul este prezentat sub denumirea comercială ${siteConfig.name}. Identitatea juridică completă a operatorului necesită confirmarea proprietarului înaintea contractării.`,
-              `Contact general: ${siteConfig.email}.${siteConfig.schedule ? ` Program orientativ de comunicare: ${siteConfig.schedule}.` : ""}`
+              `Contact: ${siteConfig.email}, telefon ${siteConfig.phoneDisplay}.${siteConfig.schedule ? ` Program de contact: ${siteConfig.schedule}.` : ""}`
             ],
             links: [
               { label: "Legea nr. 365/2002 — Portal Legislativ", href: "https://legislatie.just.ro/Public/DetaliiDocument/77218" }
@@ -51,11 +52,12 @@ export default function TermsPage() {
             ]
           },
           {
-            title: "3. Acceptarea termenilor",
+            title: "3. Utilizarea formularului și preferințele de confidențialitate",
             content: [
-              "Transmiterea formularului confirmă că datele furnizate sunt corecte și că ai consultat Politica de confidențialitate. Checkboxul este o confirmare a informării pentru analizarea cererii și răspuns, nu consimțământ pentru marketing sau pentru cookie-uri opționale.",
-              "Simpla navigare nu echivalează cu acceptarea unei oferte comerciale și nu creează o obligație de a contracta. Consimțământul pentru cookie-uri opționale este separat și poate fi refuzat fără a pierde accesul la conținut."
-            ]
+              "Folosim datele pe care le transmiți prin formular pentru a analiza solicitarea și a-ți răspunde. Politica de confidențialitate explică prelucrarea datelor și drepturile tale.",
+              "Poți solicita o ofertă și poți accesa conținutul indiferent de alegerea făcută pentru cookie-urile opționale."
+            ],
+            links: [{ label: "Politica de confidențialitate", href: "/confidentialitate" }]
           },
           {
             title: "4. Scopul și natura informațiilor publicate",
@@ -68,7 +70,7 @@ export default function TermsPage() {
             title: "5. Solicitările și formarea contractului",
             content: [
               "Mesajul trimis prin formular, email sau telefon reprezintă o invitație la discuție, nu o comandă acceptată și nu un contract. Putem solicita documente suplimentare sau refuza motivat o solicitare care nu intră în domeniul serviciilor.",
-              "Contractul se consideră încheiat numai după acceptarea expresă a unei oferte și semnarea documentelor contractuale de către persoanele autorizate. Oferta va stabili obiectul, livrabilele, tarifele, termenele, dependențele și condițiile de încetare.",
+              "Încheiem contractul separat prin acceptarea explicită a ofertei, în condițiile prevăzute de lege. Oferta precizează obiectul, livrabilele, tarifele, termenele și condițiile de încetare.",
               "Orice termen menționat înaintea contractului este estimativ, dacă nu este confirmat în scris ca termen ferm."
             ]
           },
@@ -85,7 +87,7 @@ export default function TermsPage() {
             content: [
               "Serviciile administrative pot include organizarea documentelor, secretariat, back-office, urmărirea fluxurilor și sprijin procedural, în limitele definite prin ofertă.",
               "Asistența pentru înființarea firmei nu înlocuiește consultanța unui avocat, notar, contabil sau consultant fiscal atunci când legea ori situația concretă impune o asemenea calificare.",
-              "Depunerea sau prelucrarea documentelor în numele clientului se efectuează numai în baza unui mandat ori a unei autorizări valabile, dacă aceasta este necesară."
+              "Depunerea sau semnarea documentelor în numele clientului se face numai de persoanele care au acest drept, cu împuternicirea și calificarea cerute de procedura aplicabilă."
             ]
           },
           {
@@ -93,7 +95,7 @@ export default function TermsPage() {
             content: [
               "Utilizatorul și clientul trebuie să furnizeze informații complete, exacte, actuale și obținute legal, să verifice documentele înainte de aprobare și să respecte termenele comunicate.",
               "Clientul răspunde pentru autenticitatea documentelor, realitatea declarațiilor, drepturile asupra conținutului transmis și deciziile sale comerciale.",
-              "Întârzierile, omisiunile sau modificările imputabile clientului pot conduce la recalcularea termenelor, costuri suplimentare sau imposibilitatea continuării serviciului."
+              "Eventualele modificări ale termenelor și costurilor se stabilesc în condițiile legii și ale contractului încheiat."
             ],
             items: [
               "să desemneze persoane de contact cu putere de decizie;",
@@ -113,12 +115,25 @@ export default function TermsPage() {
           {
             title: "10. Tarife, facturare și taxe",
             content: [
-              "Website-ul nu afișează o listă universală de tarife deoarece volumul și complexitatea diferă. Prețul, moneda, TVA-ul, calendarul de plată și eventualele costuri terțe vor fi indicate în oferta sau contractul aplicabil.",
-              "Taxele, avizele, traducerile, semnăturile, serviciile notariale și alte costuri ale terților nu sunt incluse decât dacă documentele contractuale prevăd expres contrariul."
+              "Prețurile afișate se referă la serviciile descrise lângă ele. Pentru solicitările personalizate, oferta va preciza livrabilele, prețul total în lei, regimul TVA, plata și eventualele costuri terțe înainte de asumarea vreunei obligații.",
+              "Oferta precizează ce costuri sunt incluse și ce taxe sau servicii ale terților se plătesc separat. Pentru Start-Up Nation oferim asistență administrativă opțională. Cursul din program este gratuit. Înscrierea în program se face prin platforma oficială, potrivit condițiilor publicate de autoritate."
+            ],
+            links: [{ label: "Platforma oficială Start-Up Nation", href: "https://minimis.imm.gov.ro/" }]
+          },
+          {
+            title: "11. Informații pentru consumatori și dreptul de retragere",
+            content: [
+              "Formularul site-ului servește exclusiv la solicitarea unei oferte. Contractarea și plata au loc separat.",
+              "Dacă închei un contract la distanță în calitate de consumator, primești în prealabil informațiile despre serviciu, condițiile de executare, prețul total cu taxele aplicabile, modalitatea de depunere a reclamațiilor și condițiile și formularul de retragere, după caz. Ai dreptul la o confirmare a contractului pe un suport durabil, de exemplu prin e-mail.",
+              `Pentru serviciile contractate la distanță, termenul obișnuit de retragere este de 14 zile de la încheierea contractului. Când ai dreptul la retragere, îl poți exercita prin formularul-tip sau printr-o declarație neechivocă, de exemplu prin e-mail la ${siteConfig.email} ori prin poștă la sediul de mai sus.`,
+              "Dacă vrei începerea prestării în perioada de retragere pentru un contract cu plată, legea cere o solicitare expresă. Dacă te retragi după ce ai cerut începerea prestării, poate fi datorată suma proporțională pentru serviciile prestate, în condițiile legii. Dreptul se poate pierde la executarea integrală după ce ai cerut expres începerea și ai confirmat că înțelegi când se pierde dreptul."
+            ],
+            links: [
+              { label: "OUG nr. 34/2014 — drepturile consumatorilor în contracte", href: "https://legislatie.just.ro/Public/DetaliiDocument/158913" }
             ]
           },
           {
-            title: "11. Proprietate intelectuală",
+            title: "12. Proprietate intelectuală",
             content: [
               "Textele, identitatea vizuală, structura, grafica și elementele originale ale website-ului sunt protejate de legislația proprietății intelectuale și aparțin operatorului sau licențiatorilor săi.",
               "Este permisă consultarea și citarea limitată cu indicarea sursei. Reproducerea substanțială, publicarea, revânzarea, modificarea sau utilizarea comercială necesită acord scris.",
@@ -126,7 +141,7 @@ export default function TermsPage() {
             ]
           },
           {
-            title: "12. Disponibilitate, securitate și legături externe",
+            title: "13. Disponibilitate, securitate și legături externe",
             content: [
               "Depunem eforturi rezonabile pentru disponibilitate și securitate, dar nu garantăm funcționarea neîntreruptă, absența erorilor sau compatibilitatea cu orice dispozitiv.",
               "Putem suspenda temporar website-ul pentru mentenanță, actualizări, incidente, măsuri de securitate sau cauze externe.",
@@ -134,44 +149,43 @@ export default function TermsPage() {
             ]
           },
           {
-            title: "13. Limitarea răspunderii",
+            title: "14. Limitarea răspunderii",
             content: [
-              "În limita permisă de lege, operatorul nu răspunde pentru decizii luate exclusiv pe baza conținutului general al website-ului, pentru pierderi indirecte ori pentru consecințele informațiilor incomplete furnizate de utilizator.",
-              "Nicio prevedere nu exclude sau limitează răspunderea care nu poate fi exclusă legal, inclusiv pentru fraudă, intenție, culpă gravă ori alte cazuri protejate imperativ.",
+              "Răspunderea pentru serviciile contractate se stabilește în condițiile legii și ale contractului. Consumatorii păstrează toate drepturile și remediile prevăzute de normele imperative.",
               "Răspunderea aferentă serviciilor contractate, eventualele plafoane și excluderi sunt stabilite prin contract, raportat la natura serviciului și riscurile asumate."
             ]
           },
           {
-            title: "14. Confidențialitate și date cu caracter personal",
+            title: "15. Confidențialitate și date cu caracter personal",
             content: [
               "Datele personale sunt prelucrate conform Politicii de confidențialitate. Cookie-urile și tehnologiile similare sunt descrise separat în Politica de cookies.",
               "Obligațiile de confidențialitate privind informațiile comerciale și documentele de proiect vor fi detaliate în contract sau într-un acord separat, după caz."
             ]
           },
           {
-            title: "15. Forța majoră și evenimente în afara controlului",
+            title: "16. Forța majoră și evenimente în afara controlului",
             content: [
               "Nicio parte nu răspunde pentru neexecutarea cauzată de un eveniment extern, imprevizibil, absolut invincibil și inevitabil, în condițiile legii.",
               "Incidentele platformelor autorităților, schimbările legislative urgente, atacurile cibernetice extinse ori indisponibilitatea furnizorilor pot conduce la ajustarea rezonabilă a termenelor, fără a înlătura obligația de informare și limitare a efectelor."
             ]
           },
           {
-            title: "16. Modificarea și separabilitatea termenilor",
+            title: "17. Modificarea și separabilitatea termenilor",
             content: [
               "Putem actualiza termenii pentru schimbări legislative, operaționale sau tehnice. Noua versiune se aplică utilizării ulterioare publicării și nu modifică retroactiv contractele deja încheiate.",
               "Dacă o clauză este nulă sau inaplicabilă, celelalte prevederi rămân valabile, iar clauza va fi interpretată în limita maximă permisă de lege."
             ]
           },
           {
-            title: "17. Legea aplicabilă și soluționarea disputelor",
+            title: "18. Legea aplicabilă și soluționarea disputelor",
             content: [
-              "Termenii sunt guvernați de legea română. Părțile vor încerca mai întâi soluționarea amiabilă printr-o notificare transmisă la adresa de contact.",
-              "În lipsa unei soluții amiabile, competența revine instanțelor stabilite de normele legale aplicabile; o clauză de competență nu poate înlătura protecția jurisdicțională imperativă a consumatorului.",
-              "Pentru litigii eligibile între consumatori și profesioniști poate fi utilizată procedura SAL administrată conform cadrului ANPC. Vechea platformă europeană ODR a fost închisă la 20 iulie 2025 și nu mai este indicată ca mijloc activ."
+              `Poți transmite o reclamație la ${siteConfig.email} sau prin poștă la sediul operatorului.`,
+              "Poți sesiza ANPC, poți solicita soluționarea alternativă a litigiilor eligibile prin platforma SAL sau poți apela la instanțele competente potrivit legii.",
+              "Termenii sunt guvernați de legea română, cu respectarea normelor imperative de protecție a consumatorilor."
             ],
             links: [
-              { label: "Soluționarea alternativă a litigiilor — ANPC", href: "https://anpc.ro/sal/" },
-              { label: "Regulamentul (UE) 2024/3228 — închiderea platformei ODR", href: "https://eur-lex.europa.eu/eli/reg/2024/3228/oj" }
+              { label: "Autoritatea Națională pentru Protecția Consumatorilor (ANPC)", href: "https://www.anpc.ro/" },
+              { label: "Depune o solicitare SAL — platforma ANPC", href: consumerDisputeUrl }
             ]
           }
         ]}

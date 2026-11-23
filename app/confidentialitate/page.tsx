@@ -1,11 +1,12 @@
 import { LegalPage } from "@/components/legal-page";
 import { createPageMetadata } from "@/lib/metadata";
+import { googleAnalyticsId, privacyNoticeUpdated } from "@/lib/privacy-config";
 import { siteConfig } from "@/lib/site-config";
 import { breadcrumbSchema, JsonLd } from "@/lib/structured-data";
 
 export const metadata = createPageMetadata({
-  title: "Confidențialitate și protecția datelor",
-  description: `Află ce date poate prelucra ${siteConfig.name}, în ce scop, cât timp sunt păstrate și cum îți poți exercita drepturile.`,
+  title: "Politica de confidențialitate",
+  description: "Află cine prelucrează datele tale, în ce scop și cum îți poți exercita drepturile.",
   path: "/confidentialitate",
   index: false
 });
@@ -20,135 +21,81 @@ export default function PrivacyPage() {
         { name: "Politica de confidențialitate", path: "/confidentialitate" }
       ])} />
       <LegalPage
-        eyebrow="GDPR · Regulamentul (UE) 2016/679"
+        eyebrow="Protecția datelor"
         title="Politica de confidențialitate"
-        updated="2 octombrie 2026"
-        intro="Această politică explică ce date putem prelucra prin website, formular și comunicările ulterioare, de ce sunt necesare și ce drepturi ai. Se aplică vizitatorilor și persoanelor care contactează sau reprezintă un potențial client."
-        notice={!legal.isComplete ? (
-          <>
-            <strong>NECESITĂ CONFIRMARE din partea proprietarului</strong>
-            Lipsesc denumirea juridică, numărul de înregistrare și codul fiscal ale operatorului. Aceste date trebuie publicate după confirmare.
-          </>
-        ) : (
-          <>
-            <strong>Detalii operaționale de confirmat</strong>
-            Identitatea afișată trebuie validată de operator. Termenele concrete de păstrare în email și la furnizori, rolurile contractuale și mecanismele de transfer necesită confirmarea acestuia. Această pagină nu constituie o certificare juridică.
-          </>
-        )}
+        updated={privacyNoticeUpdated}
+        intro="Această informare se aplică persoanelor care vizitează site-ul Capital European, cer o ofertă sau ne contactează în nume propriu ori în numele unei organizații."
         sections={[
           {
-            title: "1. Identitatea și datele de contact ale operatorului",
+            title: "1. Operatorul și contactul pentru date personale",
             content: [
-              legal.isComplete
-                ? `Operatorul este ${legal.entityName}, înregistrat sub nr. ${legal.registrationNumber}, CUI ${legal.taxId}, cu sediul în ${legal.registeredOffice}.`
-                : `Website-ul este prezentat sub denumirea comercială ${siteConfig.name}. Identitatea juridică completă a operatorului necesită confirmarea proprietarului.`,
-              `Pentru solicitări privind protecția datelor ne poți contacta la ${siteConfig.email}. Dacă va fi desemnat un responsabil cu protecția datelor, datele acestuia vor fi publicate aici.`
-            ]
-          },
-          {
-            title: "2. Datele pe care le putem colecta",
-            content: [
-              "Prin formularul de contact colectăm numele, adresa de email, categoria și serviciul selectate, mesajul și confirmarea citirii informării privind datele personale. Opțional poți furniza numărul de telefon, organizația, CUI/CIF și programul de finanțare de interes. Câmpul anti-spam ascuns este folosit exclusiv pentru detectarea solicitărilor automate.",
-              "În comunicările ulterioare putem prelucra date de identificare și contact, funcția și organizația reprezentată, documente furnizate voluntar, istoricul comunicărilor și informațiile necesare pentru evaluarea sau executarea serviciului.",
-              "Serverul și furnizorii tehnici pot prelucra temporar adresa IP, data și ora accesului, ruta solicitată, tipul browserului și evenimente de securitate. Preferința pentru cookie-uri este stocată local conform Politicii de cookies."
-            ]
-          },
-          {
-            title: "3. Date pe care nu trebuie să ni le trimiți",
-            content: [
-              "Nu transmite prin formular categorii speciale de date, copii ale actelor de identitate, parole, date bancare complete, date medicale sau informații despre condamnări. Dacă asemenea date sunt necesare într-o colaborare, vom stabili un canal și instrucțiuni adecvate.",
-              "Dacă primim date excesive sau nerelevante, le putem șterge, anonimiza ori solicita retransmiterea documentelor printr-un canal corespunzător."
-            ]
-          },
-          {
-            title: "4. Scopurile și temeiurile juridice",
-            content: [
-              "Pentru o persoană care solicită un serviciu în nume propriu, răspunsul și pregătirea unei oferte pot avea ca temei demersurile precontractuale solicitate de aceasta — art. 6 alin. (1) lit. (b) GDPR — în măsura în care prelucrarea este necesară acestor demersuri.",
-              "Pentru datele profesionale ale reprezentantului unei firme sau organizații, temeiul avut în vedere este interesul legitim de a răspunde solicitării și de a gestiona relația profesională — art. 6 alin. (1) lit. (f) GDPR. Operatorul trebuie să confirme evaluarea necesității și echilibrul cu drepturile persoanei. Checkboxul formularului confirmă informarea; nu este consimțământ pentru marketing.",
-              "Executarea contractului, administrarea relației, facturarea și gestionarea documentelor se bazează pe art. 6 alin. (1) lit. (b) și, unde este cazul, pe obligații legale conform art. 6 alin. (1) lit. (c) GDPR.",
-              "Securizarea website-ului, prevenirea abuzului, apărarea drepturilor și păstrarea evidențelor minimale se pot baza pe interesul legitim — art. 6 alin. (1) lit. (f) GDPR — după evaluarea necesității și a impactului.",
-              "Instrumentele opționale de analiză și marketing, dacă sunt configurate, sunt încărcate numai după acordul pentru categoria respectivă. Google Maps necesită acord separat pentru «Conținut extern». Pentru aceste prelucrări opționale temeiul avut în vedere este consimțământul — art. 6 alin. (1) lit. (a) GDPR. Formularul nu înscrie utilizatorul la comunicări comerciale."
-            ]
-          },
-          {
-            title: "5. Caracterul obligatoriu al datelor",
-            content: [
-              "Câmpurile marcate obligatoriu sunt necesare pentru identificarea solicitării și pentru a putea răspunde. Telefonul, organizația, CUI/CIF și programul de finanțare sunt opționale. Confirmarea citirii politicii este o confirmare a informării, nu acord pentru publicitate.",
-              "Transmiterea formularului nu obligă părțile să încheie un contract și nu garantează eligibilitatea, finanțarea sau acceptarea unei solicitări."
-            ]
-          },
-          {
-            title: "6. Sursa datelor",
-            content: [
-              "În principal, obținem datele direct de la tine. Dacă reprezinți o companie sau un ONG, putem primi date profesionale de la organizația pe care o reprezinți ori din registre și surse publice relevante pentru verificarea solicitării.",
-              "Dacă ne furnizezi datele altor persoane, trebuie să ai dreptul de a face acest lucru și să le informezi despre această politică."
-            ]
-          },
-          {
-            title: "7. Destinatari și persoane împuternicite",
-            content: [
-              "Mesajele formularului sunt transmise către un serviciu extern prin webhook HTTPS, dacă acesta este configurat; în lipsa lui poate fi utilizat Resend pentru livrare către adresele de email configurate de operator. Furnizorii de găzduire, email și securitate pot prelucra datele necesare funcționării. Lista efectivă a destinatarilor, rolurile acestora și acordurile de prelucrare trebuie confirmate de operator; simpla integrare tehnică nu dovedește existența acestor acorduri.",
-              "După acordurile opționale, Google poate primi date prin Analytics, Tag Manager sau Maps, iar Microsoft prin Clarity, dacă instrumentele sunt configurate. Harta transmite către Google date tehnice precum adresa IP și date despre browser; funcționează independent de acordul pentru analiză.",
-              "Datele pot fi transmise consultanților ori partenerilor implicați numai când este necesar, există un temei legal și au fost stabilite rolurile și obligațiile de confidențialitate.",
-              "Putem comunica date autorităților, instanțelor sau organelor de control atunci când există o obligație legală ori este necesar pentru constatarea, exercitarea sau apărarea unui drept."
-            ]
-          },
-          {
-            title: "8. Transferuri în afara Spațiului Economic European",
-            content: [
-              "Unii furnizori tehnici pot prelucra date în afara Spațiului Economic European. Operatorul trebuie să confirme pentru fiecare serviciu configurația, țările de prelucrare și mecanismul aplicabil din capitolul V GDPR, precum o decizie de adecvare sau clauze contractuale standard. Această verificare nu este demonstrată de codul website-ului.",
-              "Analytics, Tag Manager, Clarity și harta Google Maps sunt încărcate numai după acordul pentru categoria corespunzătoare. Politicile furnizorilor oferă informații generale; pentru detalii privind garanțiile aplicabile configurației acestui website și obținerea unei copii a lor, contactează operatorul."
-            ]
-          },
-          {
-            title: "9. Perioade de păstrare",
-            content: [
-              "Pentru solicitările care nu conduc la contract, durata trebuie stabilită în raport cu timpul necesar răspunsului, eventualele discuții ulterioare și necesitatea justificată de apărare a drepturilor. Termenul concret pentru emailuri și serviciile externe nu este confirmat în această versiune; îl poți solicita operatorului.",
-              "Datele contractuale, facturile și evidențele financiar-contabile sunt păstrate pe perioadele impuse de legislația aplicabilă. Documentele de proiect sunt păstrate conform contractului și cerințelor programului de finanțare.",
-              "Preferința pentru cookie-uri este păstrată maximum 180 de zile. Datele tehnice de securitate sunt păstrate pe durate limitate stabilite în funcție de risc și de configurația furnizorului.",
-              "Website-ul nu implementează ștergerea automată a mesajelor livrate prin email sau webhook. Ștergerea, anonimizarea ori păstrarea impusă de lege necesită proceduri la operator și la furnizori. Expirarea acordului pentru cookies dezactivează încărcările opționale; nu șterge retroactiv datele deja primite de terți."
-            ]
-          },
-          {
-            title: "10. Drepturile persoanei vizate",
-            content: [
-              "În condițiile GDPR poți solicita accesul, rectificarea, ștergerea, restricționarea prelucrării, portabilitatea și opoziția față de prelucrările bazate pe interes legitim.",
-              "Poți retrage oricând consimțământul, la fel de ușor cum l-ai acordat. Retragerea nu afectează legalitatea prelucrării anterioare.",
-              `Trimite solicitarea la ${siteConfig.email}. Putem cere informații rezonabile pentru confirmarea identității. Răspundem fără întârzieri nejustificate și, în principiu, în maximum o lună, termen care poate fi prelungit în condițiile art. 12 GDPR.`
+              `Site-ul Capital European este operat de ${legal.entityName}, înregistrată la Registrul Comerțului sub nr. ${legal.registrationNumber}, cod fiscal ${legal.taxId}, cu sediul social în ${legal.registeredOffice}.`,
+              `Pentru întrebări și solicitări privind datele personale, ne poți scrie la ${siteConfig.email} sau la sediul social.`
             ],
-            items: [
-              "dreptul de a primi informații clare și o copie a datelor;",
-              "dreptul de a corecta date inexacte sau incomplete;",
-              "dreptul la ștergere, când condițiile legale sunt îndeplinite;",
-              "dreptul la restricționare și opoziție;",
-              "dreptul la portabilitate pentru prelucrările eligibile;",
-              "dreptul de a nu face obiectul unei decizii exclusiv automatizate cu efecte juridice semnificative."
+            links: [{ label: "Contact pentru protecția datelor", href: `mailto:${siteConfig.email}` }]
+          },
+          {
+            title: "2. Solicitări, oferte și contracte",
+            content: [
+              "Prin formular primim numele, adresa de email, serviciul ales și mesajul. Telefonul, organizația și programul de finanțare sunt opționale. Folosim câmpurile obligatorii pentru a înțelege solicitarea și a răspunde. Dacă lipsesc, formularul nu poate fi trimis. Trimite doar informațiile necesare întrebării tale. Pentru acte de identitate sau documente cu date sensibile, cere-ne un canal adecvat.",
+              "Pentru a răspunde unei cereri de ofertă în nume propriu, prelucrăm datele necesare demersurilor precontractuale cerute de tine. Pentru prestarea unui serviciu solicitat în nume propriu, prelucrăm datele necesare executării contractului. Temeiul este art. 6 alin. (1) lit. (b) din GDPR.",
+              "Pentru întrebări generale și când reprezinți o firmă sau altă organizație, folosim datele de contact și corespondența în interesul nostru legitim de a răspunde și a menține legătura cu persoana de contact. Dacă e necesar să verificăm calitatea de reprezentant, putem folosi date de la organizația respectivă sau din registre publice. Temeiul este art. 6 alin. (1) lit. (f) din GDPR.",
+              "Folosim datele necesare facturării și raportării potrivit obligațiilor legale aplicabile, în baza art. 6 alin. (1) lit. (c) din GDPR. În cazul unei reclamații sau dispute, păstrăm dovezile relevante în interesul legitim de a constata, exercita ori apăra un drept, conform art. 6 alin. (1) lit. (f)."
             ]
           },
           {
-            title: "11. Plângeri și căi de atac",
+            title: "3. Funcționarea site-ului, securitate și opțiuni",
             content: [
-              "Dacă apreciezi că prelucrarea încalcă GDPR, ne poți contacta pentru soluționare și ai dreptul să depui plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal.",
-              "Exercitarea dreptului de a depune plângere nu afectează dreptul la o cale de atac judiciară."
+              "Furnizorii tehnici pot prelucra adresa IP, data și ora accesului și datele tehnice ale cererii. La trimiterea formularului, aplicația folosește o amprentă derivată din adresa IP pentru a limita solicitările repetate. Păstrarea securității și disponibilității site-ului este interesul nostru legitim, conform art. 6 alin. (1) lit. (f) din GDPR.",
+              "Dacă activezi conținutul extern, Google Maps primește date tehnice de la browser, inclusiv adresa IP, pentru a încărca harta. Temeiul activării hărții este consimțământul, conform art. 6 alin. (1) lit. (a) din GDPR. Îți poți schimba alegerea oricând din «Preferințe cookies».",
+              ...(googleAnalyticsId ? [
+                "Dacă activezi analiza de audiență, Google Analytics 4 folosește identificatori de browser și date despre vizite și interacțiuni pentru statistici privind utilizarea site-ului. Temeiul este consimțământul, conform art. 6 alin. (1) lit. (a) din GDPR."
+              ] : []),
+              "Dacă alegi să ne scrii prin WhatsApp sau să deschizi Google Maps ori profilul Google Business, vei continua pe platforma respectivă, potrivit regulilor ei de confidențialitate."
             ],
             links: [
-              { label: "ANSPDCP — informații și plângeri", href: "https://www.dataprotection.ro/" },
-              { label: "Regulamentul (UE) 2016/679 — EUR-Lex", href: "https://eur-lex.europa.eu/eli/reg/2016/679/oj" }
+              { label: "Politica de cookies și setări", href: "/cookies" },
+              { label: "Confidențialitate WhatsApp pentru SEE", href: "https://www.whatsapp.com/legal/privacy-policy-eea" }
             ]
           },
           {
-            title: "12. Securitate, minori și decizii automate",
+            title: "4. Cui îi pot fi comunicate datele",
             content: [
-              "Aplicăm măsuri tehnice și organizatorice proporționale cu riscul, inclusiv conexiuni HTTPS, validarea solicitărilor, limitarea accesului, protecție anti-spam și controale de securitate la nivelul aplicației.",
-              "Website-ul se adresează profesioniștilor și organizațiilor, nu minorilor. Nu urmărim colectarea intenționată de date de la persoane sub 16 ani.",
-              "Nu luăm decizii exclusiv automatizate care produc efecte juridice sau afectează semnificativ o persoană. Evaluările privind eligibilitatea și serviciile necesită analiză umană."
+              "Folosim Vercel pentru găzduire. Pentru protecția formularului, aplicația poate stoca amprenta tehnică și numărul de încercări într-un serviciu PostgreSQL. Solicitările sunt livrate operatorului prin serviciul de email configurat, prin Resend sau, când este configurată o integrare, către serviciul care preia solicitările. Corespondența este disponibilă persoanelor care gestionează solicitările și relația cu clienții.",
+              "Furnizorii de hartă și analiză primesc datele descrise mai sus numai când funcția lor este activată. Dacă serviciul solicitat o impune, putem comunica datele necesare furnizorilor implicați în executare sau autorităților care le solicită în condițiile legii."
             ]
           },
           {
-            title: "13. Modificarea politicii",
+            title: "5. Transferuri internaționale",
             content: [
-              "Putem actualiza politica pentru a reflecta modificări legislative, tehnice sau operaționale. Versiunea nouă se publică pe această pagină cu data actualizării.",
-              "Dacă o schimbare afectează substanțial o prelucrare bazată pe consimțământ, vom solicita o alegere nouă înainte de activarea scopului respectiv."
+              "Unii furnizori, inclusiv cei de găzduire, email și servicii Google, pot prelucra date în SUA sau în alte țări din afara Spațiului Economic European. Pentru transferurile către destinatari din SUA acoperiți de certificarea EU–US Data Privacy Framework, mecanismul este decizia de adecvare a Comisiei Europene. Acolo unde se aplică alte garanții, acestea pot include clauzele contractuale standard ale Comisiei Europene.",
+              `Resend declară că stochează conținutul mesajelor și jurnalele de livrare în SUA. Pentru detalii despre destinatarii efectivi și garanțiile aplicabile fiecărui transfer sau pentru a cere o copie a garanțiilor, scrie-ne la ${siteConfig.email}.`
+            ],
+            links: [
+              { label: "Vercel — acordul de prelucrare a datelor", href: "https://vercel.com/legal/dpa" },
+              { label: "Resend — prelucrarea datelor", href: "https://resend.com/security/gdpr" },
+              { label: "Google — politica de confidențialitate", href: "https://policies.google.com/privacy?hl=ro" },
+              { label: "Comisia Europeană — transferuri UE–SUA", href: "https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/eu-us-data-transfers_en" }
+            ]
+          },
+          {
+            title: "6. Cât păstrăm datele",
+            content: [
+              "Pentru cereri care nu duc la un contract, durata se stabilește în funcție de timpul necesar răspunsului, clarificărilor și urmăririi ofertei. Când există o dispută sau o obligație de păstrare, conservăm documentele relevante pentru perioada cerută de lege sau necesară soluționării și apărării drepturilor. Pentru documentele contractuale și de finanțare, durata depinde de tipul documentului, termenul legal și condițiile programului.",
+              `Limita tehnică pentru formular folosește o fereastră de 10 minute. Înregistrările expirate sunt curățate când aplicația prelucrează solicitări ulterioare. Furnizorii de găzduire și email aplică propriile intervale de păstrare, în funcție de serviciu și de plan. Pentru a afla durata aplicată datelor tale, ne poți scrie la ${siteConfig.email}.`,
+              "Preferința pentru cookies este valabilă 180 de zile. Politica de cookies indică duratele disponibile pentru stocarea de pe dispozitiv."
+            ]
+          },
+          {
+            title: "7. Drepturile tale și reclamații",
+            content: [
+              "Poți cere acces și o copie a datelor, rectificarea, ștergerea, restricționarea ori portabilitatea, în condițiile GDPR. Te poți opune oricând prelucrării bazate pe interes legitim, din motive legate de situația ta. Poți retrage consimțământul din «Preferințe cookies». Prelucrările realizate legal înainte de retragere rămân valabile.",
+              `Trimite cererile la ${siteConfig.email}. Răspundem în principiu în cel mult o lună. În situațiile prevăzute de GDPR, termenul se poate prelungi cu până la două luni, cu informare în prima lună. Poți depune plângere la ANSPDCP sau la autoritatea competentă din statul UE unde locuiești, lucrezi sau unde consideri că a avut loc încălcarea.`,
+              "Solicitările, ofertele și evaluările de eligibilitate sunt analizate de persoane."
+            ],
+            links: [
+              { label: "ANSPDCP — depunerea unei plângeri", href: "https://www.dataprotection.ro/?page=Plangeri_pagina_principala" },
+              { label: "Regulamentul (UE) 2016/679", href: "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=ro" }
             ]
           }
         ]}

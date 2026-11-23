@@ -29,7 +29,15 @@ function formatRomanianPhone(digits: string) {
 const legalEntityName = publicValue(process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME) || "1A BEST EVENTS SRL";
 const registrationNumber = publicValue(process.env.NEXT_PUBLIC_REGISTRATION_NUMBER) || "J2017000108306";
 const taxId = publicValue(process.env.NEXT_PUBLIC_TAX_ID) || "RO37037033";
-const registeredOffice = publicValue(process.env.NEXT_PUBLIC_REGISTERED_OFFICE) || "Satu Mare, Piața Soarelui, Bl. UU6, et. 3, ap. 9, 440221";
+const verifiedRegisteredOffice = "Mun. Satu Mare, Piața Soarelui, biroul nr. 1, bl. UU6, et. 3, ap. 9, 440221";
+const configuredOffice = publicValue(process.env.NEXT_PUBLIC_REGISTERED_OFFICE);
+const legacyOffice = [
+  "satu mare, piata soarelui, bl. uu6, ap. 9",
+  "satu mare, piata soarelui, bl. uu6, et. 3, ap. 9, 440221"
+].includes(configuredOffice.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+const registeredOffice = taxId.replace(/^RO/i, "") === "37037033" && legacyOffice
+  ? verifiedRegisteredOffice
+  : configuredOffice || verifiedRegisteredOffice;
 const workingOffice = publicValue(process.env.NEXT_PUBLIC_WORKING_OFFICE) || "Seini, Piața Unirii nr. 2";
 const secondaryOffice = publicValue(process.env.NEXT_PUBLIC_SECONDARY_OFFICE) || "Cluj-Napoca, Strada Oltului nr. 1";
 const contactEmail = publicValue(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || "contact@capitaleuropean.ro";
@@ -78,7 +86,7 @@ export const siteConfig = {
   officialResources: {
     mipe: "https://mfe.gov.ro/",
     fonduriUe: "https://www.fonduri-ue.ro/",
-    pnrr: "https://pnrr.gov.ro/"
+    pnrr: "https://reforms-investments.ec.europa.eu/recovery-and-resilience-facility-1/country-pages/romanias-recovery-and-resilience-plan_en?prefLang=ro"
   },
   lastUpdated: "2026-07-23",
   email: contactEmail,

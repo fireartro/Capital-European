@@ -1,9 +1,9 @@
-const COOKIE_CONSENT_VERSION = 4;
-const COOKIE_CONSENT_KEY = "ce_cookie_consent_v4";
+const COOKIE_CONSENT_VERSION = 5;
+export const COOKIE_CONSENT_KEY = "ce_cookie_consent_v5";
 export const COOKIE_SETTINGS_EVENT = "capital-european:open-cookie-settings";
 export const COOKIE_CONSENT_EVENT = "capital-european:cookie-consent";
 
-const PREVIOUS_KEYS = ["cookieConsent", "ce_cookie_consent_v2", "ce_cookie_consent_v3"];
+const PREVIOUS_KEYS = ["cookieConsent", "ce_cookie_consent_v2", "ce_cookie_consent_v3", "ce_cookie_consent_v4"];
 const CONSENT_CHANNEL = "capital-european:consent-sync";
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 180;
 let volatileConsent: CookieConsent | null = null;
@@ -20,6 +20,11 @@ export type CookieConsent = {
 };
 
 export type CookiePreferences = Pick<CookieConsent, "analytics" | "marketing" | "externalContent">;
+
+export function hasGlobalPrivacyControl() {
+  return typeof window !== "undefined"
+    && (window.navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
 
 export function isCurrentCookieConsent(value: unknown): value is CookieConsent {
   if (!value || typeof value !== "object") return false;
@@ -89,12 +94,13 @@ export function readCookieConsent() {
     };
   }
   if (forcedRefusal) {
+    if (!isCurrentCookieConsent(forcedRefusal)) forcedRefusal = null;
     const url = new URL(window.location.href);
     if (url.searchParams.get(WITHDRAWAL_MARKER) !== "denied") {
       url.searchParams.set(WITHDRAWAL_MARKER, "denied");
       window.history.replaceState(window.history.state, "", url.href);
     }
-    return isCurrentCookieConsent(forcedRefusal) ? forcedRefusal : null;
+    return forcedRefusal && hasGlobalPrivacyControl() ? { ...forcedRefusal, analytics: false } : forcedRefusal;
   }
 
   let serialized: string | null = null;
@@ -109,7 +115,7 @@ export function readCookieConsent() {
   // A failed write can leave an older localStorage value next to a newer cookie.
   const candidates = [volatileConsent, fallback, stored].filter(isCurrentCookieConsent);
   const current = candidates.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
-  if (current) return current;
+  if (current) return hasGlobalPrivacyControl() ? { ...current, analytics: false, marketing: false } : current;
   if (serialized !== null) {
     try { window.localStorage.removeItem(COOKIE_CONSENT_KEY); } catch { /* Fail closed. */ }
   }
@@ -123,8 +129,8 @@ export function saveCookieConsent(preferences: CookiePreferences) {
   const consent: CookieConsent = {
     version: COOKIE_CONSENT_VERSION,
     necessary: true,
-    analytics: preferences.analytics === true,
-    marketing: preferences.marketing === true,
+    analytics: !hasGlobalPrivacyControl() && preferences.analytics === true,
+    marketing: false,
     externalContent: preferences.externalContent === true,
     updatedAt: new Date(Math.max(Date.now(), previous ? Date.parse(previous.updatedAt) + 1 : 0)).toISOString()
   };
@@ -144,9 +150,10 @@ export function saveCookieConsent(preferences: CookiePreferences) {
   }
 
   const url = new URL(window.location.href);
-  if (volatileConsent && (!consent.analytics || !consent.marketing || !consent.externalContent)) {
+  const withdrewOptional = (previous?.analytics && !consent.analytics) || (previous?.externalContent && !consent.externalContent);
+  if (volatileConsent && (withdrewOptional || url.searchParams.has(WITHDRAWAL_MARKER))) {
     // With no writable storage, a reload must never revive an older, broader approval.
-    forcedRefusal = { ...consent, analytics: false, marketing: false, externalContent: false };
+    forcedRefusal = consent;
     url.searchParams.set(WITHDRAWAL_MARKER, "denied");
     window.history.replaceState(window.history.state, "", url.href);
   } else if (url.searchParams.has(WITHDRAWAL_MARKER)) {
@@ -219,6 +226,7 @@ export function subscribeCookieConsent(onChange: (consent: CookieConsent | null)
   window.addEventListener(COOKIE_CONSENT_EVENT, refresh);
   window.addEventListener("storage", onStorage);
   window.addEventListener("focus", refresh);
+  window.addEventListener("pageshow", refresh);
   document.addEventListener("visibilitychange", refresh);
   refresh();
   return () => {
@@ -227,6 +235,7 @@ export function subscribeCookieConsent(onChange: (consent: CookieConsent | null)
     window.removeEventListener(COOKIE_CONSENT_EVENT, refresh);
     window.removeEventListener("storage", onStorage);
     window.removeEventListener("focus", refresh);
+    window.removeEventListener("pageshow", refresh);
     document.removeEventListener("visibilitychange", refresh);
   };
 }

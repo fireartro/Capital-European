@@ -1,14 +1,11 @@
 import type { NextConfig } from "next";
+import { googleAnalyticsId } from "./lib/privacy-config";
 
 const isDevelopment = process.env.NODE_ENV === "development";
-const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID?.trim() || "";
 const hasGoogleAnalytics = Boolean(googleAnalyticsId);
-const hasGoogleTagManager = Boolean(process.env.NEXT_PUBLIC_GTM_ID);
-const hasClarity = Boolean(process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID);
-const hasGoogleTracking = hasGoogleAnalytics || hasGoogleTagManager;
 
 const securityHeaders = [
-  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "X-DNS-Prefetch-Control", value: "off" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -27,11 +24,11 @@ const securityHeaders = [
         "frame-ancestors 'none'",
         "object-src 'none'",
         "frame-src https://www.google.com https://maps.google.com",
-        `img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.public.blob.vercel-storage.com${hasGoogleTracking ? " https://www.google-analytics.com https://www.googletagmanager.com" : ""}${hasClarity ? " https://www.clarity.ms https://*.clarity.ms https://c.bing.com" : ""}`,
+        `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com${hasGoogleAnalytics ? " https://www.google-analytics.com https://www.googletagmanager.com" : ""}`,
         "font-src 'self' data:",
         "style-src 'self' 'unsafe-inline'",
-        `script-src 'self' 'unsafe-inline'${hasGoogleTracking ? " https://www.googletagmanager.com" : ""}${hasClarity ? " https://www.clarity.ms" : ""}`,
-        `connect-src 'self'${hasGoogleTracking ? " https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com" : ""}${hasClarity ? " https://www.clarity.ms https://*.clarity.ms https://c.bing.com" : ""}`,
+        `script-src 'self' 'unsafe-inline'${hasGoogleAnalytics ? " https://www.googletagmanager.com" : ""}`,
+        `connect-src 'self'${hasGoogleAnalytics ? " https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com" : ""}`,
         "manifest-src 'self'",
         "media-src 'self'",
         "worker-src 'self' blob:"
@@ -54,7 +51,6 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     qualities: [55, 75, 90],
     remotePatterns: [
-      { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/cms/media/**" }
     ]
   },

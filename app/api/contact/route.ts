@@ -69,12 +69,10 @@ function publicContactData(data: ContactSubmission): ContactDeliveryData {
     email: data.email,
     phone: data.phone,
     organization: data.organization,
-    taxId: data.taxId,
     category: data.category,
     service: data.service,
     fundingProgram: data.fundingProgram,
-    message: data.message,
-    consent: data.consent
+    message: data.message
   };
 }
 
@@ -119,7 +117,6 @@ function contactEmailHtml(data: ContactDeliveryData) {
       <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
       <p><strong>Telefon:</strong> ${data.phone ? escapeHtml(data.phone) : "Necompletat"}</p>
       <p><strong>Solicitant:</strong> ${data.organization ? escapeHtml(data.organization) : "Necompletat"}</p>
-      <p><strong>CUI:</strong> ${data.taxId ? escapeHtml(data.taxId) : "Necompletat"}</p>
       <p><strong>Categorie:</strong> ${escapeHtml(data.category)}</p>
       <p><strong>Serviciu:</strong> ${escapeHtml(serviceLabel(data.service))}</p>
       ${fundingProgram}
@@ -140,7 +137,6 @@ function contactEmailText(data: ContactDeliveryData) {
     `Email: ${data.email}`,
     `Telefon: ${data.phone || "Necompletat"}`,
     `Solicitant: ${data.organization || "Necompletat"}`,
-    `CUI: ${data.taxId || "Necompletat"}`,
     `Categorie: ${data.category}`,
     `Serviciu: ${serviceLabel(data.service)}`,
     data.fundingProgram ? `Linie de finantare: ${data.fundingProgram}` : "",
@@ -276,16 +272,12 @@ export async function POST(request: Request) {
     return jsonResponse({ success: true }, { status: 201 });
   }
 
-  if (new URL(request.url).hostname === "127.0.0.1" || new URL(request.url).hostname === "localhost") {
+  if (process.env.NODE_ENV !== "production") {
     return jsonResponse({ success: true, demo: true }, { status: 201 });
   }
 
-  if (process.env.NODE_ENV === "production") {
-    return jsonResponse(
-      { message: `Formularul online este temporar indisponibil. Scrie-ne direct la ${siteConfig.email}.` },
-      { status: 503 }
-    );
-  }
-
-  return jsonResponse({ success: true }, { status: 201 });
+  return jsonResponse(
+    { message: `Formularul online este temporar indisponibil. Scrie-ne direct la ${siteConfig.email}.` },
+    { status: 503 }
+  );
 }

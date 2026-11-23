@@ -35,15 +35,10 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .max(24, "Folosește maximum 24 de caractere.")
-    .refine((value) => value === "" || /^[+0-9()\s.-]{7,24}$/.test(value), "Introdu un număr de telefon valid."),
-  organization: z.string().trim().max(160, "Folosește maximum 160 de caractere.").optional().default(""),
-  taxId: z
-    .string()
-    .trim()
-    .max(32, "Folosește maximum 32 de caractere.")
-    .refine((value) => value === "" || /^(RO)?[0-9]{2,10}$/i.test(value.replace(/\s/g, "")), "Introdu un CUI valid sau lasă câmpul liber.")
+    .refine((value) => value === "" || /^[+0-9()\s.-]{7,24}$/.test(value), "Introdu un număr de telefon valid.")
     .optional()
     .default(""),
+  organization: z.string().trim().max(160, "Folosește maximum 160 de caractere.").optional().default(""),
   category: z.enum(["fonduri-europene", "servicii-administrative", "general"]).optional(),
   service: z.enum([
     ...startUpNationServiceIds,
@@ -60,7 +55,6 @@ export const contactSchema = z.object({
   ]),
   fundingProgram: z.string().trim().max(180).optional().default(""),
   message: cleanText(2000).refine((value) => value.length >= 20, "Mesajul trebuie să aibă minimum 20 de caractere."),
-  consent: z.boolean().refine((value) => value, "Confirmarea este obligatorie."),
   // Honeypot values must reach the API so bots receive a neutral success response.
   website: z.string().trim().max(200).optional().default("")
 }).superRefine((data, context) => {

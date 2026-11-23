@@ -38,7 +38,7 @@
 .whatsapp-float > svg { width: 34px; height: 34px; padding: 0; background: transparent; }
 
 body:has(.cookie-banner) .quick-contact-float,
-body:has(.cookie-preferences-backdrop) .quick-contact-float { display: none; }
+body:has(.cookie-preferences[open]) .quick-contact-float { display: none; }
 
 .contact-layout-simplified { align-items: center; }
 .contact-layout-simplified .contact-copy { max-width: 560px; }

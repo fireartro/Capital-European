@@ -211,20 +211,21 @@
       "sourceUrl": "https://www.gwconsulting.ro/programe-regionale-2021-2027/pr-bi-1-7-transformarea-digitala-avansata-a-imm-urilor/"
     },
     {
-      "status": "În pregătire",
+      "status": "De verificat",
       "value": "Până la 250.000 lei, conform ediției și procedurii aplicabile",
       "cofinancing": "Până la 90% sprijin nerambursabil, în condițiile programului",
       "region": "România",
-      "lastVerified": "Listat și verificat: 23 iulie 2026",
+      "lastVerified": "Sursa verificată: 23 noiembrie 2026",
       "id": "start-up-nation-romania",
       "code": "Start-Up Nation",
       "title": "Finanțare pentru înființarea și dezvoltarea unei afaceri",
       "program": "Programul Start-Up Nation România",
       "audience": "Persoane și întreprinderi nou-înființate care îndeplinesc condițiile ediției aplicabile",
-      "summary": "Program pentru pornirea unei afaceri și crearea de locuri de muncă. Cursul, momentul înființării firmei, codul CAEN și investițiile trebuie corelate cu procedura curentă.",
+      "summary": "Program pentru pornirea unei afaceri și crearea de locuri de muncă. Cursul oficial este gratuit. Verifică pe platforma oficială calendarul fiecărei etape, locurile disponibile și condițiile ediției aplicabile.",
       "image": "/images/fonduri-start-up-nation-romania.webp",
       "imageAlt": "Mic atelier românesc nou-înființat printr-un program pentru antreprenori",
-      "sourceUrl": "https://www.gwconsulting.ro/start-up-nation-2024/"
+      "sourceUrl": "https://minimis.imm.gov.ro/",
+      "sourceKind": "authority"
     },
     {
       "status": "În pregătire",

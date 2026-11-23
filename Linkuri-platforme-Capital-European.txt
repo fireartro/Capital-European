@@ -126,8 +126,8 @@ Verificarea protectiilor trimise de server.
 https://validator.schema.org/#url=https%3A%2F%2Fcapitaleuropean.ro%2F
 Verificarea informatiilor Schema.org despre firma si servicii.
 
-https://capitaleuropean.ro/api/google-reviews
-Verificare rapida pentru legatura dintre site si recenziile Google.
+https://www.google.com/maps?cid=14253260384950460462
+Profilul public Capital European si recenziile publicate pe Google.
 
 
 9. DOMENIU SI DNS

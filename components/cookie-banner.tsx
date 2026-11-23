@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Check, LockKeyhole, MapPin, Megaphone, Settings2, X } from "lucide-react";
+import { BarChart3, Check, LockKeyhole, MapPin, Settings2, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   COOKIE_SETTINGS_EVENT,
   type CookieConsent,
+  hasGlobalPrivacyControl,
   isCurrentCookieConsent,
   readCookieConsent,
   reloadAfterConsentWithdrawal,
@@ -17,25 +18,31 @@ import { analyticsPageParameters, setAnalyticsReady } from "@/lib/analytics";
 
 type BannerView = "loading" | "banner" | "settings" | "hidden";
 
-declare global {
-  interface Window {
-    clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] };
-  }
-}
+const analyticsCookies = /^(?:_ga(?:_.+)?|_gid|_gat(?:_.+)?|_gac_.+)$/;
+const legacyMarketingCookies = /^(?:_gcl_.+|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/;
 
-function deleteTrackingCookies(prefixes: readonly string[]) {
+function deleteTrackingCookies(pattern: RegExp) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  const hostname = window.location.hostname;
-  const domains = [hostname, `.${hostname}`];
+  const labels = window.location.hostname.split(".");
+  const domains = labels.slice(0, -1).map((_, index) => labels.slice(index).join("."));
+  let cookies: string;
+  try {
+    cookies = document.cookie;
+  } catch {
+    return;
+  }
 
-  document.cookie.split(";").forEach((entry) => {
+  cookies.split(";").forEach((entry) => {
     const name = entry.split("=")[0]?.trim();
-    if (!name || !prefixes.some((prefix) => name === prefix || name.startsWith(prefix))) return;
+    if (!name || !pattern.test(name)) return;
 
-    document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
-    domains.forEach((domain) => {
-      document.cookie = `${name}=; Path=/; Domain=${domain}; Max-Age=0; SameSite=Lax${secure}`;
-    });
+    const expired = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+    try {
+      document.cookie = expired;
+      domains.forEach((domain) => { document.cookie = `${expired}; Domain=${domain}`; });
+    } catch {
+      // Storage restrictions must not interrupt withdrawal.
+    }
   });
 }
 
@@ -52,6 +59,7 @@ function appendTrackingScript(src: string, marker: string, onLoad?: () => void, 
 
   const script = document.createElement("script");
   script.async = true;
+  script.referrerPolicy = "no-referrer";
   script.src = src;
   script.setAttribute(marker, "true");
   script.addEventListener("load", () => {
@@ -69,56 +77,32 @@ function removeTrackingScript(marker: string) {
 function reconcileTrackingConsent(consent: CookieConsent | null, googleAnalyticsId?: string) {
   const flags = window as unknown as Record<string, unknown>;
   const allowed = isCurrentCookieConsent(consent) && !window.location.pathname.startsWith("/admin");
-  const analytics = allowed && consent.analytics;
-  const marketing = allowed && consent.marketing;
+  const analytics = Boolean(allowed && consent.analytics && googleAnalyticsId && !flags.__ceTrackingReloading);
   const analyticsWithdrawn = flags.__ceAnalyticsGranted === true && !analytics;
-  const marketingWithdrawn = flags.__ceMarketingGranted === true && !marketing;
   flags.__ceAnalyticsGranted = analytics;
-  flags.__ceMarketingGranted = marketing;
 
   if (googleAnalyticsId) flags[`ga-disable-${googleAnalyticsId}`] = !analytics;
-  if (!analytics) setAnalyticsReady(false);
-
-  window.gtag?.("consent", "update", {
-    analytics_storage: analytics ? "granted" : "denied",
-    ad_storage: marketing ? "granted" : "denied",
-    ad_user_data: marketing ? "granted" : "denied",
-    ad_personalization: marketing ? "granted" : "denied"
-  });
-  window.clarity?.("consentv2", {
-    ad_Storage: marketing ? "granted" : "denied",
-    analytics_Storage: analytics ? "granted" : "denied"
-  });
   if (!analytics) {
     setAnalyticsReady(false);
     removeTrackingScript("data-ce-ga");
-    removeTrackingScript("data-ce-clarity");
-    deleteTrackingCookies(["_ga", "_gid", "_gat", "_cl", "CLID", "ANONCHK", "MR", "MUID", "SM"]);
+    deleteTrackingCookies(analyticsCookies);
   }
-  if (!marketing) {
-    removeTrackingScript("data-ce-gtm");
-    deleteTrackingCookies(["_gcl"]);
-  }
+  deleteTrackingCookies(legacyMarketingCookies);
 
   // Removing a script cannot unload vendor listeners or queued requests. Reset the document on withdrawal.
-  const needsReload = (analyticsWithdrawn && (flags.__ceGaInitialized || flags.__ceGtmInitialized || flags.__ceClarityInitialized))
-    || (marketingWithdrawn && (flags.__ceGtmInitialized || flags.__ceClarityInitialized));
+  const needsReload = analyticsWithdrawn && flags.__ceGaInitialized;
   if (needsReload && !flags.__ceTrackingReloading) {
     flags.__ceTrackingReloading = true;
     window.setTimeout(reloadAfterConsentWithdrawal, 0);
   }
-  return { analytics, marketing, reloading: Boolean(flags.__ceTrackingReloading) };
+  return { analytics, reloading: Boolean(flags.__ceTrackingReloading) };
 }
 
 function TrackingController({
   googleAnalyticsId,
-  googleTagManagerId,
-  clarityProjectId,
   consent
 }: {
-  googleAnalyticsId?: string;
-  googleTagManagerId?: string;
-  clarityProjectId?: string;
+  googleAnalyticsId: string;
   consent: CookieConsent | null;
 }) {
   const pathname = usePathname();
@@ -149,12 +133,20 @@ function TrackingController({
     if (current.analytics && googleAnalyticsId && /^G-[A-Z0-9]+$/i.test(googleAnalyticsId)) {
       const page = analyticsPageParameters();
       if (!flags.__ceGaInitialized) {
+        window.gtag("consent", "update", {
+          analytics_storage: "granted",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied"
+        });
         window.gtag("js", new Date());
         window.gtag("config", googleAnalyticsId, {
           ...page,
           send_page_view: false,
           allow_google_signals: false,
           allow_ad_personalization_signals: false,
+          cookie_expires: 180 * 24 * 60 * 60,
+          cookie_update: false,
           // Enhanced measurement must also be disabled in the GA property.
           ignore_referrer: true
         });
@@ -170,70 +162,46 @@ function TrackingController({
         `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`,
         "data-ce-ga",
         () => {
-          if (!disposed && readCookieConsent()?.analytics && !flags.__ceTrackingReloading) setAnalyticsReady(true);
+          if (!disposed && readCookieConsent()?.analytics && flags.__ceAnalyticsGranted) setAnalyticsReady(true);
         },
         () => setAnalyticsReady(false)
       );
     }
 
-    if (current.marketing && googleTagManagerId && /^GTM-[A-Z0-9]+$/i.test(googleTagManagerId) && !flags.__ceGtmInitialized) {
-      flags.__ceGtmInitialized = true;
-      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      appendTrackingScript(
-        `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(googleTagManagerId)}`,
-        "data-ce-gtm"
-      );
-    }
-
-    if (current.analytics && clarityProjectId && /^[a-z0-9]+$/i.test(clarityProjectId) && !flags.__ceClarityInitialized) {
-      const clarityQueue: unknown[][] = [];
-      window.clarity ??= Object.assign((...args: unknown[]) => clarityQueue.push(args), { q: clarityQueue });
-      window.clarity("consentv2", {
-        ad_Storage: current.marketing ? "granted" : "denied",
-        analytics_Storage: "granted"
-      });
-      flags.__ceClarityInitialized = true;
-      appendTrackingScript(`https://www.clarity.ms/tag/${encodeURIComponent(clarityProjectId)}`, "data-ce-clarity");
-    }
-
     return () => { disposed = true; };
-  }, [clarityProjectId, consent, googleAnalyticsId, googleTagManagerId, pathname]);
+  }, [consent, googleAnalyticsId, pathname]);
 
   return null;
 }
 
-export function CookieBanner({
-  googleAnalyticsId,
-  googleTagManagerId,
-  clarityProjectId
-}: {
-  googleAnalyticsId?: string;
-  googleTagManagerId?: string;
-  clarityProjectId?: string;
-}) {
+export function CookieBanner({ googleAnalyticsId }: { googleAnalyticsId?: string }) {
   const pathname = usePathname();
   const [consent, setConsent] = useState<CookieConsent | null>(null);
   const [view, setView] = useState<BannerView>("loading");
   const [analyticsDraft, setAnalyticsDraft] = useState(false);
-  const [marketingDraft, setMarketingDraft] = useState(false);
   const [externalContentDraft, setExternalContentDraft] = useState(false);
-  const settingsRef = useRef<HTMLDivElement>(null);
+  const [gpc, setGpc] = useState(false);
+  const settingsRef = useRef<HTMLDialogElement>(null);
+  const initiatorRef = useRef<HTMLElement | null>(null);
+  const bannerSettingsRef = useRef<HTMLButtonElement>(null);
+  const restoreBannerFocus = useCallback(() => bannerSettingsRef.current?.focus(), []);
 
   useEffect(() => {
     const unsubscribe = subscribeCookieConsent((current) => {
       reconcileTrackingConsent(current, googleAnalyticsId);
+      setGpc(hasGlobalPrivacyControl());
       setConsent(current);
       setAnalyticsDraft(current?.analytics ?? false);
-      setMarketingDraft(current?.marketing ?? false);
       setExternalContentDraft(current?.externalContent ?? false);
       setView(current ? "hidden" : "banner");
     });
     const openSettings = () => {
+      initiatorRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const current = readCookieConsent();
       reconcileTrackingConsent(current, googleAnalyticsId);
+      setGpc(hasGlobalPrivacyControl());
       setConsent(current);
       setAnalyticsDraft(current?.analytics ?? false);
-      setMarketingDraft(current?.marketing ?? false);
       setExternalContentDraft(current?.externalContent ?? false);
       setView("settings");
     };
@@ -245,41 +213,26 @@ export function CookieBanner({
   }, [googleAnalyticsId]);
 
   useEffect(() => {
-    if (view !== "settings") return;
+    const dialog = settingsRef.current;
+    if (view !== "settings" || !dialog) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusable = settingsRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusable?.[0];
-    const last = focusable?.[focusable.length - 1];
-    (first ?? settingsRef.current)?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setView(consent ? "hidden" : "banner");
-        return;
-      }
-      if (event.key !== "Tab" || !first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
+    dialog.showModal();
 
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
+      const previousFocus = initiatorRef.current;
+      window.requestAnimationFrame(() => {
+        if (previousFocus?.isConnected) previousFocus.focus();
+        else restoreBannerFocus();
+      });
     };
-  }, [consent, view]);
+  }, [view, pathname, restoreBannerFocus]);
 
-  const applyConsent = (analytics: boolean, marketing: boolean, externalContent: boolean) => {
-    const nextConsent = saveCookieConsent({ analytics, marketing, externalContent });
+  const applyConsent = (analytics: boolean, externalContent: boolean) => {
+    const nextConsent = saveCookieConsent({ analytics: Boolean(googleAnalyticsId) && analytics, marketing: false, externalContent });
     reconcileTrackingConsent(nextConsent, googleAnalyticsId);
     setConsent(nextConsent);
     setView(nextConsent ? "hidden" : "banner");
@@ -288,12 +241,7 @@ export function CookieBanner({
 
   return (
     <>
-      <TrackingController
-        googleAnalyticsId={googleAnalyticsId}
-        googleTagManagerId={googleTagManagerId}
-        clarityProjectId={clarityProjectId}
-        consent={consent}
-      />
+      {googleAnalyticsId && <TrackingController googleAnalyticsId={googleAnalyticsId} consent={consent} />}
 
       {!isAdmin && view === "banner" && (
         <section
@@ -308,8 +256,10 @@ export function CookieBanner({
             <div>
               <strong id="cookie-banner-title">Alege cum putem folosi cookie-urile</strong>
               <p id="cookie-banner-description">
-                Folosim doar stocarea necesară pentru funcționare și memorarea alegerii tale.
-                Analiza, marketingul și harta Google Maps rămân dezactivate până când accepți categoria corespunzătoare.
+                Memorăm alegerea ta. {googleAnalyticsId && !gpc
+                  ? "Harta Google Maps și analiza audienței rămân dezactivate fără acord."
+                  : "Harta Google Maps rămâne dezactivată fără acord."}
+                {" "}Poți folosi site-ul și fără opționale.
               </p>
               <div className="cookie-banner-links">
                 <Link href="/cookies">Politica de cookies</Link>
@@ -318,28 +268,31 @@ export function CookieBanner({
             </div>
           </div>
           <div className="cookie-banner-actions">
-            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(false, false, false)}>
+            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(false, false)}>
               Refuză opționalele
             </button>
-            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => setView("settings")}>
-              <Settings2 aria-hidden="true" /> Alege preferințele
+            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(true, true)}>
+              {googleAnalyticsId && !gpc ? "Acceptă toate" : "Permite harta"}
             </button>
-            <button type="button" className="cookie-button cookie-button-primary" onClick={() => applyConsent(true, true, true)}>
-              Acceptă toate
+            <button ref={bannerSettingsRef} type="button" className="cookie-button cookie-button-secondary cookie-button-customize" onClick={() => {
+              initiatorRef.current = null;
+              setView("settings");
+            }}>
+              <Settings2 aria-hidden="true" /> Alege preferințele
             </button>
           </div>
         </section>
       )}
 
       {!isAdmin && view === "settings" && (
-        <div className="cookie-preferences-backdrop">
-          <div
+          <dialog
             className="cookie-preferences"
-            role="dialog"
-            aria-modal="true"
             aria-labelledby="cookie-preferences-title"
-            tabIndex={-1}
             ref={settingsRef}
+            onCancel={(event) => {
+              event.preventDefault();
+              setView(consent ? "hidden" : "banner");
+            }}
           >
             <header className="cookie-preferences-header">
               <div>
@@ -368,12 +321,12 @@ export function CookieBanner({
               <span className="cookie-category-required"><Check aria-hidden="true" /> Activ</span>
             </div>
 
-            <label className="cookie-category cookie-category-toggle">
+            {googleAnalyticsId && !gpc && <label className="cookie-category cookie-category-toggle">
               <span className="cookie-category-icon"><BarChart3 aria-hidden="true" /></span>
               <span>
                 <strong>Analiză audiență</strong>
                 <small>
-                  Permite Google Analytics și Microsoft Clarity, dacă sunt configurate, pentru statistici și analiza interacțiunilor agregate.
+                  Permite Google Analytics 4 pentru statistici de audiență, fără publicitate personalizată.
                 </small>
               </span>
               <input
@@ -382,23 +335,8 @@ export function CookieBanner({
                 onChange={(event) => setAnalyticsDraft(event.target.checked)}
                 aria-label="Permite cookie-uri de analiză"
               />
-            </label>
-
-            <label className="cookie-category cookie-category-toggle">
-              <span className="cookie-category-icon"><Megaphone aria-hidden="true" /></span>
-              <span>
-                <strong>Marketing și etichete</strong>
-                <small>
-                  Permite încărcarea Google Tag Manager. Etichetele publicate trebuie configurate să respecte preferințele salvate aici.
-                </small>
-              </span>
-              <input
-                type="checkbox"
-                checked={marketingDraft}
-                onChange={(event) => setMarketingDraft(event.target.checked)}
-                aria-label="Permite cookie-uri de marketing"
-              />
-            </label>
+            </label>}
+            {gpc && <p className="cookie-preferences-note">Global Privacy Control este activ. Analiza și marketingul rămân dezactivate.</p>}
 
             <label className="cookie-category cookie-category-toggle">
               <span className="cookie-category-icon"><MapPin aria-hidden="true" /></span>
@@ -415,19 +353,18 @@ export function CookieBanner({
             </label>
 
             <p className="cookie-preferences-note">
-              Detalii despre durată, furnizori și retragerea consimțământului sunt disponibile în <Link href="/cookies">Politica de cookies</Link>.
+              Detalii despre durată, furnizori și retragerea consimțământului sunt disponibile în <Link href="/cookies" onClick={() => setView(consent ? "hidden" : "banner")}>Politica de cookies</Link>.
             </p>
 
             <div className="cookie-preferences-actions">
-              <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(false, false, false)}>
+              <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(false, false)}>
                 Refuză opționalele
               </button>
-              <button type="button" className="cookie-button cookie-button-primary" onClick={() => applyConsent(analyticsDraft, marketingDraft, externalContentDraft)}>
+              <button type="button" className="cookie-button cookie-button-secondary" onClick={() => applyConsent(analyticsDraft, externalContentDraft)}>
                 Salvează preferințele
               </button>
             </div>
-          </div>
-        </div>
+          </dialog>
       )}
     </>
   );

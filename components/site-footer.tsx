@@ -1,13 +1,14 @@
 import { Brand } from "@/components/brand";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { FooterMap } from "@/components/footer-map";
-import { PnrrPromotionBanner } from "@/components/pnrr-promotion-banner";
 import { siteConfig } from "@/lib/site-config";
+import { consumerDisputeUrl } from "@/lib/privacy-config";
 import { ExternalLink, MapPin } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { TrackedAnchor } from "@/components/tracked-anchor";
 
-export function SiteFooter({ showCookieSettings = true }: { showCookieSettings?: boolean }) {
+export function SiteFooter() {
   return (
     <footer className="site-footer" id="site-footer">
       <div className="section-container footer-main">
@@ -35,6 +36,7 @@ export function SiteFooter({ showCookieSettings = true }: { showCookieSettings?:
           <Link href="/anunturi">Anunțuri</Link>
           <Link href="/despre">Despre Capital European</Link>
           <Link href="/intrebari">Întrebări frecvente</Link>
+          <a href={siteConfig.officialResources.pnrr} target="_blank" rel="noopener noreferrer">Comisia Europeană · informații despre PNRR</a>
           <TrackedAnchor eventName="google_business_click" eventParameters={{ placement: "footer" }} href={siteConfig.googleBusiness.url} target="_blank" rel="noopener noreferrer" title="Vezi profilul Capital European pe Google">Profil Google Business</TrackedAnchor>
         </div>
         <div className="footer-contact-column">
@@ -81,15 +83,17 @@ export function SiteFooter({ showCookieSettings = true }: { showCookieSettings?:
           )}
         </section>
       )}
-      <PnrrPromotionBanner />
       <div className="section-container footer-bottom">
         <span>© {new Date().getFullYear()} {siteConfig.name}. Toate drepturile rezervate.</span>
         <div>
           <Link href="/confidentialitate" title="Politica de confidențialitate">Confidențialitate</Link>
           <Link href="/termeni" title="Termeni și condiții">Termeni</Link>
           <Link href="/cookies" title="Politica de cookies">Cookies</Link>
-          <a href="https://anpc.ro/sal/" target="_blank" rel="noopener noreferrer" title="Soluționarea alternativă a litigiilor prin ANPC">SAL ANPC</a>
-          {showCookieSettings && <CookieSettingsButton compact />}
+          <CookieSettingsButton compact />
+          <a href="https://www.anpc.ro/" target="_blank" rel="noopener noreferrer">Protecția consumatorilor (ANPC)</a>
+          <a className="footer-sal" href={consumerDisputeUrl} target="_blank" rel="noopener noreferrer">
+            <Image src="/images/anpc-sal-250x50.png" alt="ANPC — Soluționarea alternativă a litigiilor" width={250} height={50} unoptimized />
+          </a>
         </div>
       </div>
     </footer>

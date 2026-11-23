@@ -73,9 +73,15 @@ export function LegalPage({
               )}
               {section.links && (
                 <div className="legal-source-links" aria-label={`Surse pentru ${section.title}`}>
-                  {section.links.map((link) => (
-                    <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-                  ))}
+                  {section.links.map((link) => {
+                    if (link.href.startsWith("/")) {
+                      return <Link href={link.href} key={link.href}>{link.label}</Link>;
+                    }
+                    if (link.href.startsWith("mailto:")) {
+                      return <a href={link.href} key={link.href}>{link.label}</a>;
+                    }
+                    return <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>;
+                  })}
                 </div>
               )}
             </section>

@@ -8,7 +8,7 @@ import { contactCategoryForService, contactSchema, type ContactCategory, type Co
 import type { FundingProgramOption } from "@/lib/funding-programs";
 import { siteConfig } from "@/lib/site-config";
 import { trackAnalyticsEvent } from "@/lib/analytics";
-import { getStartUpNationService, startUpNationPackageEvent, startUpNationPrices, startUpNationServiceOptions } from "@/lib/start-up-nation";
+import { formatStartUpNationVat, getStartUpNationService, startUpNationPackageEvent, startUpNationPriceBreakdown, startUpNationServiceOptions } from "@/lib/start-up-nation";
 
 type FormCategory = Exclude<ContactCategory, "general">;
 
@@ -64,12 +64,10 @@ export function ContactForm({
       email: "",
       phone: "",
       organization: "",
-      taxId: "",
       category: initialCategory,
       service: initialService,
       fundingProgram: defaultFundingProgram,
       message: defaultMessage,
-      consent: false,
       website: ""
     }
   });
@@ -146,24 +144,23 @@ export function ContactForm({
       const result = (isJson ? await response.json().catch(() => ({})) : {}) as { success?: boolean; demo?: boolean; message?: string };
       if (!response.ok) throw new Error(result.message || "Solicitarea nu a putut fi trimisă.");
       setDemoMode(Boolean(result.demo));
-      trackAnalyticsEvent("generate_lead", {
-        lead_source: "contact_form",
-        service_category: contactCategoryForService(data.service),
-        service: data.service,
-        funding_program: data.fundingProgram || undefined
-      });
+      if (!result.demo) {
+        trackAnalyticsEvent("generate_lead", {
+          lead_source: "contact_form",
+          service_category: contactCategoryForService(data.service),
+          service: data.service
+        });
+      }
       setSent(true);
       reset({
         name: "",
         email: "",
         phone: "",
         organization: "",
-        taxId: "",
         category: contactCategoryForService(data.service),
         service: data.service,
         fundingProgram: data.fundingProgram ?? "",
         message: getStartUpNationService(data.service)?.message ?? (data.service === initialService ? defaultMessage : ""),
-        consent: false,
         website: ""
       });
     } catch (error) {
@@ -186,11 +183,14 @@ export function ContactForm({
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit(submit)} aria-busy={isSubmitting} noValidate>
+    <form className="contact-form" action="/api/contact" method="post" onSubmit={handleSubmit(submit)} aria-busy={isSubmitting} noValidate>
       <div className="form-heading">
         <p className="kicker">Formular de contact</p>
         <h2>Spune-ne pe scurt cu ce te putem ajuta</h2>
-        <p className="form-intro">Sunt suficiente informațiile pe care le ai acum. După clarificarea inițială îți cerem numai documentele necesare situației, fără date sensibile trimise prin formular.</p>
+        <p className="form-intro">Descrie pe scurt situația. Evită să incluzi CNP, copii ale actelor, date bancare sau informații medicale.</p>
+        <noscript>
+          <p>Formularul are nevoie de JavaScript. Ne poți scrie la <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.</p>
+        </noscript>
       </div>
       <div className="form-service-path">
         <fieldset className="form-category-choice">
@@ -238,10 +238,14 @@ export function ContactForm({
           ) : sunService ? (
             <div className="form-sun-context">
               <strong>{sunService.label}</strong>
-              <p className="form-sun-price"><span>{selectedService === "pachet-start-up-nation" ? "Tarif pachet" : "Tarif serviciu"}</span><strong>{sunService.price} lei</strong></p>
-              {selectedService === "pachet-start-up-nation" && <p>Înscriere la curs: {startUpNationPrices.courseRegistration} lei + înființare firmă SUN: {startUpNationPrices.companyFormation} lei.</p>}
+              {startUpNationPriceBreakdown && (
+                <>
+                  <p className="form-sun-price"><strong>{sunService.price} lei</strong> <span>{formatStartUpNationVat(sunService.price)}</span></p>
+                  {selectedService === "pachet-start-up-nation" && <p>{startUpNationPriceBreakdown}</p>}
+                </>
+              )}
               <p>{sunService.description}</p>
-              <small>Confirmăm condițiile și pașii înainte de contract. Serviciile de asistență nu garantează admiterea la curs sau obținerea finanțării.</small>
+              <small>Cursul oficial este gratuit. Îți confirmăm disponibilitatea, tariful total al asistenței și pașii în ofertă. Admiterea la curs și finanțarea se decid conform regulilor programului.</small>
             </div>
           ) : (
             <div className="form-context-note">
@@ -272,11 +276,6 @@ export function ContactForm({
           <input autoComplete="organization" placeholder="Denumirea solicitantului" maxLength={160} {...register("organization")} aria-invalid={!!errors.organization} aria-describedby={errors.organization ? "organization-error" : undefined} />
           {errors.organization && <small id="organization-error">{errors.organization.message}</small>}
         </label>
-        <label>
-          <span>CUI <small>(opțional)</small></span>
-          <input inputMode="text" autoCapitalize="characters" placeholder="RO12345678" maxLength={32} {...register("taxId")} aria-invalid={!!errors.taxId} aria-describedby={errors.taxId ? "tax-id-error" : undefined} />
-          {errors.taxId && <small id="tax-id-error">{errors.taxId.message}</small>}
-        </label>
         <label className="full-field">
           <span>Mesaj</span>
           <textarea placeholder="Ce vrei să rezolvi și în ce stadiu te afli?" maxLength={2000} required {...register("message")} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} />
@@ -287,13 +286,11 @@ export function ContactForm({
           <input tabIndex={-1} autoComplete="off" {...register("website")} />
         </label>
       </div>
-      <label className="consent">
-        <input type="checkbox" {...register("consent")} required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} />
-        <span>Confirm că am citit <a href="/confidentialitate" title="Politica de confidențialitate Capital European">politica de confidențialitate</a> privind analizarea cererii și primirea unui răspuns. Această confirmare nu reprezintă acord pentru marketing.</span>
-      </label>
-      {errors.consent && <small className="standalone-error" id="consent-error">{errors.consent.message}</small>}
+      <p className="consent" id="contact-privacy-notice">
+        <span>Folosim datele introduse pentru a analiza solicitarea și a-ți răspunde. Detalii despre păstrarea datelor și drepturile tale găsești în <a href="/confidentialitate">politica de confidențialitate</a>.</span>
+      </p>
       {serverMessage && <p className="server-error" role="alert" aria-live="polite">{serverMessage}</p>}
-      <button className="button button-accent form-submit" disabled={isSubmitting} type="submit">
+      <button className="button button-accent form-submit" disabled={isSubmitting} type="submit" aria-describedby="contact-privacy-notice">
         {isSubmitting ? <LoaderCircle className="spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
         {isSubmitting ? "Se trimite..." : "Trimite solicitarea"}
       </button>

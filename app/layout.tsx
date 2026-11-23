@@ -6,11 +6,8 @@ import "./start-up-nation.css";
 import { ServiceWorkerCleanup } from "@/components/service-worker-cleanup";
 import { CookieBanner } from "@/components/cookie-banner";
 import { siteConfig } from "@/lib/site-config";
+import { googleAnalyticsId } from "@/lib/privacy-config";
 import { JsonLd, organizationSchema, webSiteSchema } from "@/lib/structured-data";
-
-const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID?.trim() || undefined;
-const googleTagManagerId = process.env.NEXT_PUBLIC_GTM_ID;
-const clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
 
 const splitCriticalCss = `
 .split-landing{position:relative;min-height:0;overflow:hidden;color:#fff;background:linear-gradient(145deg,#06142f 0%,#052469 56%,#003399 100%)}
@@ -77,11 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <JsonLd data={organizationSchema()} />
         <JsonLd data={webSiteSchema()} />
-        <CookieBanner
-          googleAnalyticsId={googleAnalyticsId}
-          googleTagManagerId={googleTagManagerId}
-          clarityProjectId={clarityProjectId}
-        />
+        <CookieBanner googleAnalyticsId={googleAnalyticsId} />
         {children}
         <ServiceWorkerCleanup />
       </body>

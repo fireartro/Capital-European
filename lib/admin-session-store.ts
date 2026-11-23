@@ -152,6 +152,7 @@ export async function consumeAdminLoginAttempt(key: string, maximumAttempts: num
 
   if (hasPersistentAdminSessionStorage()) {
     const sql = await ensureLoginAttemptTable();
+    await sql`DELETE FROM capital_european_admin_login_attempts WHERE reset_at <= NOW()`;
     const rows = await sql`
       INSERT INTO capital_european_admin_login_attempts (attempt_key, attempt_count, reset_at, updated_at)
       VALUES (${key}, 1, ${resetAt.toISOString()}, NOW())
@@ -171,8 +172,11 @@ export async function consumeAdminLoginAttempt(key: string, maximumAttempts: num
     return Number(rows[0]?.attempt_count || 0) > maximumAttempts;
   }
 
+  for (const [attemptKey, attempt] of localLoginAttempts) {
+    if (attempt.resetAt <= now) localLoginAttempts.delete(attemptKey);
+  }
   const current = localLoginAttempts.get(key);
-  if (!current || current.resetAt <= now) {
+  if (!current) {
     localLoginAttempts.set(key, { count: 1, resetAt: resetAt.getTime() });
     return false;
   }
