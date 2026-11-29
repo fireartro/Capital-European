@@ -96,34 +96,27 @@ export async function verifyAdminSessionRecord(token: string | undefined, idleTi
   if (!token || token.length < 32 || token.length > 128) return null;
   const hash = tokenHash(token);
   const now = Date.now();
-  const idleCutoff = new Date(now - idleTimeoutSeconds * 1000);
 
   if (hasPersistentAdminSessionStorage()) {
     const sql = await ensureSessionTable();
     const rows = await sql`
-      SELECT expires_at, last_seen_at
-      FROM capital_european_admin_sessions
+      UPDATE capital_european_admin_sessions
+      SET last_seen_at = NOW()
       WHERE token_hash = ${hash}
         AND revoked_at IS NULL
         AND expires_at > NOW()
-        AND last_seen_at > ${idleCutoff.toISOString()}
-      LIMIT 1
+        AND last_seen_at > NOW() - ${idleTimeoutSeconds} * INTERVAL '1 second'
+      RETURNING expires_at
     `;
     const row = rows[0];
     if (!row) return null;
-
-    await sql`
-      UPDATE capital_european_admin_sessions
-      SET last_seen_at = NOW()
-      WHERE token_hash = ${hash} AND revoked_at IS NULL
-    `;
     return { expiresAt: new Date(String(row.expires_at)).toISOString() };
   }
 
   if (process.env.NODE_ENV === "production") return null;
   pruneLocalSessions(now);
   const session = localSessions.get(hash);
-  if (!session || session.expiresAt <= now || session.lastSeenAt <= idleCutoff.getTime()) {
+  if (!session || session.lastSeenAt <= now - idleTimeoutSeconds * 1000) {
     localSessions.delete(hash);
     return null;
   }
@@ -160,7 +153,7 @@ export async function consumeAdminLoginAttempt(key: string, maximumAttempts: num
       DO UPDATE SET
         attempt_count = CASE
           WHEN capital_european_admin_login_attempts.reset_at <= NOW() THEN 1
-          ELSE capital_european_admin_login_attempts.attempt_count + 1
+          ELSE LEAST(capital_european_admin_login_attempts.attempt_count + 1, ${maximumAttempts + 1})
         END,
         reset_at = CASE
           WHEN capital_european_admin_login_attempts.reset_at <= NOW() THEN EXCLUDED.reset_at
@@ -169,8 +162,12 @@ export async function consumeAdminLoginAttempt(key: string, maximumAttempts: num
         updated_at = NOW()
       RETURNING attempt_count
     `;
-    return Number(rows[0]?.attempt_count || 0) > maximumAttempts;
+    const count = Number(rows[0]?.attempt_count);
+    if (!Number.isInteger(count) || count < 1) throw new Error("Admin login rate limit unavailable.");
+    return count > maximumAttempts;
   }
+
+  if (process.env.NODE_ENV === "production") throw new Error("Persistent Admin login rate limit is not configured.");
 
   for (const [attemptKey, attempt] of localLoginAttempts) {
     if (attempt.resetAt <= now) localLoginAttempts.delete(attemptKey);
@@ -180,7 +177,7 @@ export async function consumeAdminLoginAttempt(key: string, maximumAttempts: num
     localLoginAttempts.set(key, { count: 1, resetAt: resetAt.getTime() });
     return false;
   }
-  current.count += 1;
+  current.count = Math.min(current.count + 1, maximumAttempts + 1);
   return current.count > maximumAttempts;
 }
 

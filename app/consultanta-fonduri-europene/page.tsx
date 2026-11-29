@@ -1,7 +1,7 @@
 import { SeoServicePage } from "@/components/seo-service-page";
 import { createPageMetadata } from "@/lib/metadata";
 import { seoServicePages } from "@/lib/seo-service-pages";
-import { breadcrumbSchema, faqSchema, JsonLd, serviceSchema } from "@/lib/structured-data";
+import { breadcrumbSchema, JsonLd, serviceSchema } from "@/lib/structured-data";
 
 const page = seoServicePages.consulting;
 
@@ -25,8 +25,7 @@ export default function Page() {
           description: page.metaDescription,
           path: page.path,
           serviceType: page.serviceType
-        }),
-        faqSchema(page.faq)
+        })
       ]} />
       <SeoServicePage page={page} />
     </>

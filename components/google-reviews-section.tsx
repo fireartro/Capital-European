@@ -13,8 +13,8 @@ export function GoogleReviewsSection({
 
   return (
     <section className={className} aria-labelledby="google-reviews-title">
-      <div className="section-container google-review-live-fallback">
-        <div className="google-review-fallback-copy">
+      <div className="section-container google-review-summary">
+        <div className="google-review-summary-copy">
           <p className="eyebrow"><MessageCircleHeart aria-hidden="true" /> Recenzii Google</p>
           <h2 id="google-reviews-title">Ce spun clienții</h2>
           <p>Poți citi recenziile publicate de utilizatorii Google în profilul nostru Google Business.</p>

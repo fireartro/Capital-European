@@ -83,6 +83,7 @@ export async function createAdminSession() {
 }
 
 export async function getAdminSession() {
+  if (!isAdminConfigured()) return null;
   const cookieStore = await cookies();
   return verifyAdminSessionRecord(
     cookieStore.get(ADMIN_COOKIE_NAME)?.value,

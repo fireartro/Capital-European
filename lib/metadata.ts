@@ -24,11 +24,7 @@ export function createPageMetadata({
     },
     description,
     alternates: {
-      canonical: absoluteUrl,
-      languages: {
-        "ro-RO": absoluteUrl,
-        "x-default": absoluteUrl
-      }
+      canonical: absoluteUrl
     },
     openGraph: {
       type: "website",

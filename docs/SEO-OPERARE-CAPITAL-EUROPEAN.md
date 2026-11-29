@@ -28,7 +28,7 @@ Nu se creează pagini aproape identice doar pentru inversarea cuvintelor. Sinoni
 4. Folosește URL Inspection pentru pagina principală și paginile din tabel. Solicită indexarea numai după modificări importante.
 5. În Page indexing, urmărește separat: duplicate fără canonic ales, pagini crawled/discovered dar neindexate, soft 404 și server errors.
 6. În Links, verifică dacă paginile comerciale primesc linkuri interne și backlinkuri reale.
-7. Leagă proprietatea Search Console de proprietatea GA4 folosită de site.
+7. Folosește Search Console pentru datele despre vizibilitate chiar dacă GA4 este dezactivat. Dacă GA4 este activat după verificarea configurației de confidențialitate, proprietățile pot fi asociate pentru rapoartele comune.
 
 ## Google Analytics 4
 
@@ -105,7 +105,7 @@ Verifică apoi la 320/390px și desktop: adresă lizibilă, CTA și link fără 
 
 ## Sitemap și date reale
 
-Paginile statice fără o dată editorială verificabilă nu primesc `lastModified`. Paginile CMS `/fonduri-europene`, `/anunturi` și `/contact` folosesc `content.updatedAt`; anunțurile publicate folosesc propriul `updatedAt`. Datele invalide sau viitoare sunt omise. Nu înlocui datele cu data build-ului și nu folosi un `siteConfig.lastUpdated` comun ca dovadă a unei schimbări reale. Timestampul CMS este global, nu un jurnal separat pe pagină; pentru precizie mai mare ar fi necesare date editoriale dedicate, fără a le inventa acum.
+Sitemap-ul se regenerează la cerere după expirarea intervalului de cache de 5 minute și este invalidat când se publică modificări în CMS. Anunțurile intră în sitemap după data programată de publicare. Data `lastmod` este data actualizării anunțului dacă se află între publicare și momentul generării, iar în celelalte cazuri se folosește data publicării. Paginile fără o dată editorială proprie omit `lastmod`, inclusiv listările și formularul care folosesc date din CMS.
 
 ## Surse oficiale și limite
 

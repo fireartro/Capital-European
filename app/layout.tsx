@@ -7,7 +7,7 @@ import { ServiceWorkerCleanup } from "@/components/service-worker-cleanup";
 import { CookieBanner } from "@/components/cookie-banner";
 import { siteConfig } from "@/lib/site-config";
 import { googleAnalyticsId } from "@/lib/privacy-config";
-import { JsonLd, organizationSchema, webSiteSchema } from "@/lib/structured-data";
+import { JsonLd, organizationSchema } from "@/lib/structured-data";
 
 const splitCriticalCss = `
 .split-landing{position:relative;min-height:0;overflow:hidden;color:#fff;background:linear-gradient(145deg,#06142f 0%,#052469 56%,#003399 100%)}
@@ -73,7 +73,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <JsonLd data={organizationSchema()} />
-        <JsonLd data={webSiteSchema()} />
         <CookieBanner googleAnalyticsId={googleAnalyticsId} />
         {children}
         <ServiceWorkerCleanup />

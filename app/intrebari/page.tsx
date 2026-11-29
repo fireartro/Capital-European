@@ -2,8 +2,7 @@ import { CircleHelp } from "lucide-react";
 import { FaqSection } from "@/components/faq-section";
 import { SiteShell } from "@/components/site-shell";
 import { createPageMetadata } from "@/lib/metadata";
-import { generalFaq } from "@/lib/service-content";
-import { breadcrumbSchema, faqSchema, JsonLd } from "@/lib/structured-data";
+import { breadcrumbSchema, JsonLd } from "@/lib/structured-data";
 
 export const metadata = createPageMetadata({
   title: "Întrebări frecvente",
@@ -14,13 +13,10 @@ export const metadata = createPageMetadata({
 export default function Page() {
   return (
     <>
-      <JsonLd data={[
-        breadcrumbSchema([
-          { name: "Acasă", path: "/" },
-          { name: "Întrebări frecvente", path: "/intrebari" }
-        ]),
-        faqSchema(generalFaq)
-      ]} />
+      <JsonLd data={breadcrumbSchema([
+        { name: "Acasă", path: "/" },
+        { name: "Întrebări frecvente", path: "/intrebari" }
+      ])} />
       <SiteShell>
         <section className="inner-hero faq-hero" aria-labelledby="faq-page-title" aria-describedby="faq-page-description">
           <div className="section-container inner-hero-content">

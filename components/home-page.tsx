@@ -42,7 +42,7 @@ export function HomePage() {
             <div className="choice-copy">
               <span className="choice-icon"><Landmark aria-hidden="true" /></span>
               <h2 id="choice-funding-title">Consultanță<br />Fonduri Europene</h2>
-              <p id="choice-funding-description">Verificarea eligibilității, pregătirea documentației, depunere și sprijin în implementare.</p>
+              <p id="choice-funding-description">Verificăm eligibilitatea și pregătim proiecte pentru <Link className="underline! underline-offset-4" href="/fonduri-europene-pentru-firme">firme</Link> și <Link className="underline! underline-offset-4" href="/fonduri-europene-pentru-ong">ONG-uri</Link>.</p>
               <Link
                 className="choice-secondary-link"
                 href={fundingProgramsHref}
@@ -77,7 +77,7 @@ export function HomePage() {
             <div className="choice-copy">
               <span className="choice-icon"><Files aria-hidden="true" /></span>
               <h2 id="choice-admin-title">Servicii<br />Administrative</h2>
-              <p id="choice-admin-description">Documente, secretariat, back-office și sprijin administrativ pentru înființarea firmei.</p>
+              <p id="choice-admin-description">Documente, secretariat și sprijin administrativ pentru <Link className="underline! underline-offset-4" href="/servicii-administrative/infiintare-pfa">înființare PFA</Link> sau <Link className="underline! underline-offset-4" href="/servicii-administrative/infiintare-srl">înființare SRL</Link>.</p>
               <Link className="choice-secondary-link" href="/servicii-administrative/infiintare-firma" title="Compară opțiunile pentru înființarea unei firme">
                 <ClipboardCheck aria-hidden="true" /> Înființare firmă
               </Link>

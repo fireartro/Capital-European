@@ -49,7 +49,11 @@ export function AnnouncementsPage({ announcements }: { announcements: readonly A
             <div className="announcements-empty">
               <BellRing aria-hidden="true" />
               <h3>Nu sunt anunțuri publicate momentan</h3>
-              <p>Pagina este pregătită pentru actualizările verificate care urmează.</p>
+              <p>Pentru apeluri de proiecte, consultă catalogul nostru sau caută direct pe platforma Comisiei Europene.</p>
+              <div className="announcement-actions">
+                <Link href="/fonduri-europene#fonduri-active">Programe de finanțare urmărite <ArrowRight aria-hidden="true" /></Link>
+                <a href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home" target="_blank" rel="noopener noreferrer">Portalul UE pentru finanțări <ExternalLink aria-hidden="true" /></a>
+              </div>
             </div>
           )}
 

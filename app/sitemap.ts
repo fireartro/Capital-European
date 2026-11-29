@@ -3,13 +3,11 @@ import { siteConfig } from "@/lib/site-config";
 import { getManagedContent } from "@/lib/content-store";
 import { publishedAnnouncements } from "@/lib/managed-content";
 
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const content = await getManagedContent();
-  const actualDate = (value: string) => {
-    const date = new Date(value);
-    return Number.isFinite(date.getTime()) && date.getTime() <= Date.now() ? date : undefined;
-  };
-  const cmsUpdatedAt = actualDate(content.updatedAt);
+  const now = new Date();
   const routes = [
     "",
     "/fonduri-europene",
@@ -28,16 +26,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/despre",
     "/intrebari"
   ];
-  const staticRoutes = routes.map((path) => ({
-    url: `${siteConfig.url}${path}`,
-    ...(["/fonduri-europene", "/anunturi", "/contact"].includes(path) && cmsUpdatedAt
-      ? { lastModified: cmsUpdatedAt } : {})
-  }));
-  const announcements = publishedAnnouncements(content).map((announcement) => {
-    const lastModified = actualDate(announcement.updatedAt);
+  const staticRoutes = routes.map((path) => ({ url: `${siteConfig.url}${path}` }));
+  const announcements = publishedAnnouncements(content, now).map((announcement) => {
+    const publishedAt = new Date(announcement.publishedAt);
+    const updatedAt = new Date(announcement.updatedAt);
+    const lastModified = updatedAt >= publishedAt && updatedAt <= now ? updatedAt : publishedAt;
     return {
       url: `${siteConfig.url}/anunturi/${announcement.slug}`,
-      ...(lastModified ? { lastModified } : {})
+      lastModified
     };
   });
 

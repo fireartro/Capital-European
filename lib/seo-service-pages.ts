@@ -113,7 +113,7 @@ export const seoServicePages = {
     metaDescription: "Consultanță pentru ONG-uri care pregătesc proiecte europene sociale, educaționale sau comunitare: eligibilitate, buget, parteneriate și implementare.",
     eyebrow: "Finanțare pentru sectorul nonprofit",
     h1: "Fonduri europene pentru ONG-uri și proiecte cu rezultate măsurabile",
-    intro: "Corelăm nevoia documentată, beneficiarii, activitățile și bugetul cu cerințele programului și capacitatea organizației de a implementa.",
+    intro: "Pornește de la problema pe care o poate documenta ONG-ul și de la beneficiarii la care are acces. Un proiect de educație în parteneriat poate avea altă sursă de finanțare decât o inițiativă pentru participare civică sau drepturi.",
     category: "funding",
     parent: { label: "Fonduri europene", href: "/fonduri-europene" },
     contactService: "fonduri-europene",
@@ -122,9 +122,9 @@ export const seoServicePages = {
     audienceIntro: "Proiectele nonprofit trebuie să demonstreze nevoia, capacitatea organizației și legătura dintre activități, beneficiari și rezultate.",
     audience: [
       "Grupul țintă și problema documentată pe care proiectul o adresează.",
-      "Experiența organizației și resursele echipei de implementare.",
-      "Parteneriatele necesare și distribuirea responsabilităților.",
-      "Indicatorii de rezultat și continuitatea intervenției după finanțare."
+      "Statutul organizației, experiența relevantă și dovezile activităților anterioare.",
+      "Rolul de coordonator ori partener, contribuția asumată și cine poate justifica fiecare cheltuială.",
+      "Cum va fi măsurat rezultatul pentru beneficiari, de exemplu prin participare, evaluări înainte și după sau dovezi ale serviciilor furnizate."
     ],
     benefitsTitle: "O logică de proiect ușor de evaluat",
     benefits: [
@@ -142,11 +142,13 @@ export const seoServicePages = {
     faq: [
       ["Un ONG nou poate aplica?", "Depinde de apel. Unele programe cer experiență, vechime sau capacitate financiară demonstrabilă."],
       ["Parteneriatul este obligatoriu?", "Doar dacă ghidul îl impune sau dacă proiectul are nevoie reală de competențe și acces la beneficiari."],
-      ["Cheltuielile cu personalul pot fi eligibile?", "În multe programe da, în limitele și condițiile stabilite de ghidul aplicabil."]
+      ["Cheltuielile cu personalul pot fi eligibile?", "Verifică în ghid ce formă de finanțare se folosește, ce activități și costuri sunt acoperite și ce documente trebuie păstrate. O sumă forfetară poate avea alte reguli de justificare decât rambursarea costurilor reale."],
+      ["Unde caut un apel pentru ONG?", "Pentru educație, formare ori tineret, verifică acțiunile Erasmus+ aplicabile, inclusiv parteneriatele la scară mică. Pentru egalitate, drepturi ori implicare civică, consultă apelurile CERV. Eligibilitatea și rolurile partenerilor se verifică în documentația apelului."]
     ],
     related: [
       { href: "/consultanta-fonduri-europene", label: "Consultanță fonduri europene", text: "Procesul complet, de la analiză la implementare." },
-      { href: "/fonduri-europene-pentru-firme", label: "Finanțare pentru firme", text: "Informații pentru activități economice și investiții." },
+      { href: "https://erasmus-plus.ec.europa.eu/ro/programme-guide/part-b/key-action-2/small-scale-partnerships", label: "Ghid oficial Erasmus+ pentru parteneriate la scară mică", text: "Condiții de eligibilitate și criterii de evaluare." },
+      { href: "https://commission.europa.eu/funding-and-tenders/find-funding/eu-funding-programmes/citizens-equality-rights-and-values-programme/citizens-equality-rights-and-values-programme-overview_ro", label: "Programul CERV al Comisiei Europene", text: "Drepturi, egalitate și participare civică." },
       { href: "/contact?service=fonduri-europene", label: "Solicită o analiză", text: "Trimite contextul organizației și ideea de proiect." }
     ]
   },

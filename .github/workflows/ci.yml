@@ -28,5 +28,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Test cookie preferences
+        run: node --test scripts/privacy-consent.test.mjs
+
       - name: Build
         run: npm run build

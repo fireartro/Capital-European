@@ -1,5 +1,6 @@
 import { HomePage } from "@/components/home-page";
 import { createPageMetadata } from "@/lib/metadata";
+import { JsonLd, webSiteSchema } from "@/lib/structured-data";
 
 export const metadata = createPageMetadata({
   path: "/",
@@ -8,5 +9,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function Page() {
-  return <HomePage />;
+  return (
+    <>
+      <JsonLd data={webSiteSchema()} />
+      <HomePage />
+    </>
+  );
 }
